@@ -219,6 +219,15 @@ export default function AdminPage() {
 
   useEffect(() => { notifEnabledRef.current = notifEnabled; }, [notifEnabled]);
 
+  // Admin хуудсыг Google болон бусад хайлтын системд индекслүүлэхгүй
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow, noarchive';
+    document.head.appendChild(meta);
+    return () => { document.head.removeChild(meta); };
+  }, []);
+
   // Attention-grabbing notification jingle via Web Audio (no asset needed)
   const playChime = useCallback(() => {
     try {

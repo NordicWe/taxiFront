@@ -1,0 +1,11 @@
+# Nordic Uppsala Taxi — robots.txt
+
+User-agent: *
+Allow: /
+
+# NOTE: /admin is intentionally NOT disallowed here.
+# The /admin route serves a <meta name="robots" content="noindex"> tag,
+# which is what removes it from search results. If we blocked /admin in
+# robots.txt, crawlers could not read that noindex tag and an already
+# indexed URL would stay in Google. Keep it crawlable until it is
+# confirmed removed from the index; only then add a Disallow if desired.
