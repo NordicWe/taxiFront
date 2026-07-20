@@ -31,24 +31,34 @@ const carSizes: CarSize[] = [
 ];
 
 // ── Date helpers ────────────────────────────────────────────────────────────
-function getDateForDay(key: string): Date {
+function startOfToday(): Date {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
-  const bump = (n: number) => { d.setDate(d.getDate() + n); return d; };
-  if (key === 'tomorrow') return bump(1);
-  if (key === 'monday')   return bump((1 - d.getDay() + 7) % 7 || 7);
-  if (key === 'tuesday')  return bump((2 - d.getDay() + 7) % 7 || 7);
-  return d; // today / later
+  return d;
 }
 
 function fmtDate(d: Date): string {
   return d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }); // "17 apr"
 }
 
-function buildDepartureTime(dayKey: string, time: string): string {
-  const d = getDateForDay(dayKey);
+function buildDepartureTime(d: Date, time: string): string {
   const label = d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' });
   return `${label} ${time}`; // "17 apr 2026 18:00"
+}
+
+// Тухайн сарын календарь тор — эхэнд хоосон нүд (Даваа гараг = 0)
+function buildMonthGrid(month: Date): (Date | null)[] {
+  const year = month.getFullYear(), m = month.getMonth();
+  const startWeekday = (new Date(year, m, 1).getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(year, m + 1, 0).getDate();
+  const cells: (Date | null)[] = [];
+  for (let i = 0; i < startWeekday; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, m, d));
+  return cells;
+}
+
+function sameDay(a: Date | null, b: Date | null): boolean {
+  return !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
 
@@ -68,7 +78,8 @@ export default function HomePage() {
   const [hasChild, setHasChild] = useState(false);
   const [hasPet, setHasPet] = useState(false);
   const [departureTime, setDepartureTime] = useState('now');
-  const [selectedDay, setSelectedDay] = useState('today');
+  const [selectedDate, setSelectedDate] = useState<Date>(() => startOfToday());
+  const [calMonth, setCalMonth] = useState<Date>(() => { const d = startOfToday(); d.setDate(1); return d; });
   const [selectedTime, setSelectedTime] = useState('18:00');
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [nameError, setNameError] = useState(false);
@@ -140,7 +151,7 @@ export default function HomePage() {
         hasPet,
         departureTime: departureTime === 'now'
           ? new Date().toLocaleString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-          : buildDepartureTime(selectedDay, selectedTime),
+          : buildDepartureTime(selectedDate, selectedTime),
         price: passengers >= 5 ? 1095 : 595,
       });
       setBookingSuccess(true);
@@ -154,12 +165,14 @@ export default function HomePage() {
     }
   };
 
-  const days = [
-    { key: 'today',    label: tr.today,    date: fmtDate(getDateForDay('today')) },
-    { key: 'tomorrow', label: tr.tomorrow, date: fmtDate(getDateForDay('tomorrow')) },
-    { key: 'monday',   label: tr.monday,   date: fmtDate(getDateForDay('monday')) },
-    { key: 'tuesday',  label: tr.tuesday,  date: fmtDate(getDateForDay('tuesday')) },
-  ];
+  const locale = lang === 'sv' ? 'sv-SE' : 'en-US';
+  const today0 = startOfToday();
+  const monthGrid = buildMonthGrid(calMonth);
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: 'short' }), // 2024-01-01 = Даваа
+  );
+  const tomorrow0 = (() => { const d = startOfToday(); d.setDate(d.getDate() + 1); return d; })();
+  const canGoPrevMonth = calMonth > new Date(today0.getFullYear(), today0.getMonth(), 1);
 
   return (
     <div className="bg-white relative min-h-screen font-['Rubik',sans-serif]">
@@ -308,7 +321,7 @@ export default function HomePage() {
               <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">
                 {departureTime === 'now'
                   ? tr.travelNow
-                  : <>{fmtDate(getDateForDay(selectedDay))}<br />{selectedTime}</>}
+                  : <>{fmtDate(selectedDate)}<br />{selectedTime}</>}
               </span>
             </button>
           </div>
@@ -624,20 +637,67 @@ export default function HomePage() {
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100%-32px)] max-w-[420px]"
             >
               <div className="bg-white rounded-[24px] p-6 shadow-2xl">
-                <p className="font-bold text-lg text-gray-900 text-center mb-6">{tr.selectDepartureTime}</p>
-                <div className="flex bg-gray-100 rounded-xl p-1 mb-5 overflow-x-auto gap-1">
-                  {days.map(d => (
+                <p className="font-bold text-lg text-gray-900 text-center mb-5">{tr.selectDepartureTime}</p>
+
+                {/* Хурдан сонголт: Өнөөдөр / Маргааш */}
+                <div className="flex gap-2 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedDate(today0); setCalMonth(new Date(today0.getFullYear(), today0.getMonth(), 1)); }}
+                    className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${sameDay(selectedDate, today0) ? 'bg-[#efbf04] text-black' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                  >{tr.today}</button>
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedDate(tomorrow0); setCalMonth(new Date(tomorrow0.getFullYear(), tomorrow0.getMonth(), 1)); }}
+                    className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${sameDay(selectedDate, tomorrow0) ? 'bg-[#efbf04] text-black' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                  >{tr.tomorrow}</button>
+                </div>
+
+                {/* Календарь */}
+                <div className="mb-5">
+                  <div className="flex items-center justify-between mb-3">
                     <button
-                      key={d.key}
-                      onClick={() => setSelectedDay(d.key)}
-                      className={`flex-1 min-w-[64px] h-auto py-1.5 px-2 rounded-lg font-semibold text-xs transition-all whitespace-nowrap leading-tight ${
-                        selectedDay === d.key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    >
-                      <span className="block">{d.label}</span>
-                      <span className="block text-[10px] font-normal opacity-70">{d.date}</span>
-                    </button>
-                  ))}
+                      type="button"
+                      onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}
+                      disabled={!canGoPrevMonth}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-lg text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                    >‹</button>
+                    <span className="font-semibold text-sm text-gray-900 capitalize">
+                      {calMonth.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-lg text-gray-600 hover:bg-gray-100"
+                    >›</button>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1 mb-1">
+                    {weekdayLabels.map((w, i) => (
+                      <div key={i} className="text-center text-[10px] font-semibold text-gray-400 uppercase py-1">{w}</div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {monthGrid.map((d, i) => {
+                      if (!d) return <div key={i} />;
+                      const past = d < today0;
+                      const selected = sameDay(d, selectedDate);
+                      const isToday = sameDay(d, today0);
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          disabled={past}
+                          onClick={() => setSelectedDate(d)}
+                          className={`h-9 rounded-lg text-sm font-medium transition-all ${
+                            selected ? 'bg-[#efbf04] text-black font-bold'
+                            : past ? 'text-gray-300 cursor-not-allowed'
+                            : isToday ? 'text-[#efbf04] font-bold hover:bg-gray-100'
+                            : 'text-gray-700 hover:bg-gray-100'
+                          }`}
+                        >{d.getDate()}</button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="border-2 border-gray-100 rounded-2xl h-[64px] mb-5 px-5 flex items-center gap-4 focus-within:border-[#efbf04] transition-colors">
                   <img alt="" className="h-8 w-8 flex-shrink-0" src={imgTimeLeft2} />
