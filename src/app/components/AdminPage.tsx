@@ -64,6 +64,12 @@ const T = {
     childSeat: 'Child seat',
     pet: 'Pet',
     updateStatus: 'Update Status',
+    sendEmail: '✉ Send confirmation email',
+    sendingEmail: 'Sending...',
+    emailSent: 'Confirmation email sent',
+    emailFailed: 'Failed to send email',
+    noEmailAddr: 'This booking has no email address',
+    mustConfirmFirst: 'Confirm the booking before sending the email',
     deleteBooking: 'Delete Booking',
     confirmDelete: 'Delete this booking?',
     failedDelete: 'Failed to delete booking',
@@ -139,6 +145,12 @@ const T = {
     childSeat: 'Barnstol',
     pet: 'Husdjur',
     updateStatus: 'Uppdatera status',
+    sendEmail: '✉ Skicka bekräftelsemejl',
+    sendingEmail: 'Skickar...',
+    emailSent: 'Bekräftelsemejl skickat',
+    emailFailed: 'Det gick inte att skicka mejlet',
+    noEmailAddr: 'Denna bokning har ingen e-postadress',
+    mustConfirmFirst: 'Bekräfta bokningen innan du skickar mejlet',
     deleteBooking: 'Ta bort bokning',
     confirmDelete: 'Ta bort denna bokning?',
     failedDelete: 'Det gick inte att ta bort bokningen',
@@ -203,6 +215,15 @@ export default function AdminPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<'createdAt' | 'name'>('createdAt');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailToast, setEmailToast] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+  const emailToastTimer = useRef<number | null>(null);
+
+  const showEmailToast = (type: 'success' | 'error', msg: string) => {
+    setEmailToast({ type, msg });
+    if (emailToastTimer.current) window.clearTimeout(emailToastTimer.current);
+    emailToastTimer.current = window.setTimeout(() => setEmailToast(null), 4000);
+  };
 
   // Notifications
   const [notifEnabled, setNotifEnabled] = useState<boolean>(() => {
@@ -218,6 +239,7 @@ export default function AdminPage() {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => { notifEnabledRef.current = notifEnabled; }, [notifEnabled]);
+  useEffect(() => () => { if (emailToastTimer.current) window.clearTimeout(emailToastTimer.current); }, []);
 
   // Admin хуудсыг Google болон бусад хайлтын системд индекслүүлэхгүй
   useEffect(() => {
@@ -413,6 +435,21 @@ export default function AdminPage() {
       if (selectedBooking?.id === id) setSelectedBooking(null);
     } catch {
       alert(tr.failedDelete);
+    }
+  };
+
+  // Баталгаажуулах мэйлийг гараар илгээх — зөвхөн confirmed захиалгад
+  const handleSendEmail = async (booking: Booking) => {
+    if (booking.status !== 'confirmed') { showEmailToast('error', tr.mustConfirmFirst); return; }
+    if (!booking.email) { showEmailToast('error', tr.noEmailAddr); return; }
+    setSendingEmail(true);
+    try {
+      await api.sendConfirmation(booking.id);
+      showEmailToast('success', tr.emailSent);
+    } catch {
+      showEmailToast('error', tr.emailFailed);
+    } finally {
+      setSendingEmail(false);
     }
   };
 
@@ -888,6 +925,14 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              <button
+                onClick={() => handleSendEmail(selectedBooking)}
+                disabled={sendingEmail}
+                className="w-full py-3 rounded-xl bg-[#efbf04] text-black font-semibold text-sm hover:brightness-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {sendingEmail ? tr.sendingEmail : tr.sendEmail}
+              </button>
+
               <button onClick={() => handleDelete(selectedBooking.id)} className="w-full py-3 rounded-xl bg-red-50 text-red-600 font-semibold text-sm hover:bg-red-100 transition-all">
                 {tr.deleteBooking}
               </button>
@@ -990,6 +1035,30 @@ export default function AdminPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Email action toast */}
+      {emailToast && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-2rem)] max-w-[380px]" style={{ animation: 'emailToastIn 0.25s ease-out' }}>
+          <style>{`@keyframes emailToastIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
+          <div className={`flex items-center gap-3 rounded-2xl px-4 py-3.5 shadow-2xl border ${
+            emailToast.type === 'success'
+              ? 'bg-white border-green-200'
+              : 'bg-white border-red-200'
+          }`}>
+            <span className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-lg ${
+              emailToast.type === 'success' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+            }`}>
+              {emailToast.type === 'success' ? '✓' : '!'}
+            </span>
+            <span className="text-sm font-semibold text-gray-900 flex-1">{emailToast.msg}</span>
+            <button onClick={() => setEmailToast(null)} className="flex-shrink-0 text-gray-300 hover:text-gray-500 transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         </div>
       )}

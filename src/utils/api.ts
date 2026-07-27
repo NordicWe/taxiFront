@@ -107,4 +107,8 @@ export const api = {
   async deleteBooking(id: string): Promise<void> {
     await request('DELETE', `/api/bookings/${id}`);
   },
+
+  async sendConfirmation(id: string): Promise<void> {
+    await request('POST', `/api/bookings/${id}/send-confirmation`);
+  },
 };
