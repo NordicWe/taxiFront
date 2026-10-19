@@ -419,9 +419,12 @@ export default function AdminPage() {
 
   const handleStatusChange = async (id: string, status: Booking['status']) => {
     try {
-      await api.updateStatus(id, status);
+      const { emailSent } = await api.updateStatus(id, status);
       setBookings(prev => prev.map(b => b.id === id ? { ...b, status } : b));
       if (selectedBooking?.id === id) setSelectedBooking(prev => prev ? { ...prev, status } : null);
+      // confirmed болгоход backend захиалагч руу мэйл автоматаар илгээнэ
+      if (emailSent === true) showEmailToast('success', tr.emailSent);
+      else if (emailSent === false) showEmailToast('error', tr.emailFailed);
     } catch {
       alert(tr.failedStatus);
     }

@@ -100,8 +100,11 @@ export const api = {
     return mapBooking(data.data);
   },
 
-  async updateStatus(id: string, status: Booking['status']): Promise<void> {
-    await request('PATCH', `/api/bookings/${id}/status`, { status });
+  // emailSent: confirmed болгоход захиалагч руу автоматаар явсан мэйлийн үр дүн
+  // (null = мэйл илгээх шаардлагагүй байсан)
+  async updateStatus(id: string, status: Booking['status']): Promise<{ emailSent: boolean | null }> {
+    const data = await request<{ emailSent?: boolean | null }>('PATCH', `/api/bookings/${id}/status`, { status });
+    return { emailSent: data.emailSent ?? null };
   },
 
   async deleteBooking(id: string): Promise<void> {

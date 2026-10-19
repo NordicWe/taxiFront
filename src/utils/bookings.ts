@@ -25,7 +25,7 @@ export async function addBooking(booking: Omit<Booking, 'id' | 'status' | 'creat
   return api.createBooking(booking);
 }
 
-export async function updateBookingStatus(id: string, status: Booking['status']): Promise<void> {
+export async function updateBookingStatus(id: string, status: Booking['status']): Promise<{ emailSent: boolean | null }> {
   return api.updateStatus(id, status);
 }
 
