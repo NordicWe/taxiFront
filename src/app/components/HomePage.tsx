@@ -1,14 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLang } from '../../context/LanguageContext';
 import imgBackground from "../../assets/background.png";
-import imgBlackCopy34X1 from "figma:asset/5ebefb298d45f77f13c9f3c3d21fc45a4fcd64f7.png";
-import imgCalendar2 from "figma:asset/71c8f9b1d75289bccd801730d48cdb10aa1d3ea0.png";
-import imgUser2 from "figma:asset/8aa237a7f5aede14c1e28d9f958d1bdd0d9c5cd9.png";
-import imgToddler2 from "figma:asset/813fe78407af17963e4b54add032c87b1900d292.png";
-import imgPawprint2 from "figma:asset/560e216b22c0a68f1591edc5029f1d965aba8ba3.png";
-import imgSweden1 from "figma:asset/854638555389ddcac54d066581f19318be52d6b1.png";
 import imgCar2 from "figma:asset/f8ff77d6247b49d7a0f7da10724acf94c9cebace.png";
 import imgCar5 from "figma:asset/ec3d4b031d3633d9bfc6399a2acf969b9caaae31.png";
 import imgUser12 from "figma:asset/ff85d0c52f1a84effb22fc31361c68690977a8a9.png";
@@ -17,6 +10,8 @@ import { addBooking } from '../../utils/bookings';
 import { loadPrices } from '../../utils/prices';
 import PlacesAutocomplete from '../../components/PlacesAutocomplete';
 import SiteFooter from './SiteFooter';
+import { ArrowRight, ArrowUpDown, Baby, CalendarDays, Check, Clock, Mail, PawPrint, Phone, User, Users } from 'lucide-react';
+import SiteHeader from './SiteHeader';
 
 interface CarSize { passengers: number; label: string }
 
@@ -59,11 +54,13 @@ function sameDay(a: Date | null, b: Date | null): boolean {
 
 
 export default function HomePage() {
-  const { tr, lang, toggleLang } = useLang();
+  const { tr, lang } = useLang();
+  const t = lang === 'sv'
+    ? { eyebrow: 'Taxi i Uppsala · 24/7', from: 'Från...', to: 'Till...', seats: 'platser', bus: 'buss' }
+    : { eyebrow: 'Taxi in Uppsala · 24/7', from: 'From...', to: 'To...', seats: 'seats', bus: 'bus' };
 
   const [showCarSizeModal, setShowCarSizeModal] = useState(false);
   const [showTimeModal, setShowTimeModal] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCarSize, setSelectedCarSize] = useState(0);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -174,323 +171,144 @@ export default function HomePage() {
   return (
     <div className="bg-white relative min-h-screen font-['Rubik',sans-serif]">
 
-      {/* ── Hero & Header ── */}
-      <div className="relative overflow-visible">
+      <SiteHeader />
 
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <img alt="Background" className="h-full w-full object-cover object-top" src={imgBackground} />
-          <div className="absolute inset-0 bg-black/45" />
-        </div>
+      {/* ── Hero with the booking form ── */}
+      <section className="relative lg:min-h-screen flex items-center">
+        <img alt="" src={imgBackground} className="absolute inset-0 h-full w-full object-cover object-[38%_20%] lg:object-[center_20%]" />
+        <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-black/75 via-black/45 to-black/30" />
 
-        {/* ── Header ── */}
-        <div className="relative z-20 px-4 sm:px-8 lg:px-[60px] py-4 flex items-center justify-between">
-          <Link to="/">
-            <img alt="Logo" className="h-[70px] w-[70px] sm:h-[90px] sm:w-[90px] lg:h-[110px] lg:w-[110px] object-contain brightness-0 invert" src={imgBlackCopy34X1} />
-          </Link>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-10">
-            <Link to="/about" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">
-              {tr.aboutUs}
-            </Link>
-            <Link to="/price" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">
-              {tr.price}
-            </Link>
-            <Link to="/bli-akare" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">
-              {tr.becomeDriver}
-            </Link>
-            <button className="bg-[#efbf04] h-[38px] rounded-full px-6 lg:px-7 font-bold text-sm text-white hover:bg-[#d9ab03] transition-all shadow-lg active:scale-95 tracking-wide">
-              {tr.bookATaxi.toUpperCase()}
-            </button>
-            {/* Language Toggle */}
-            <button
-              onClick={toggleLang}
-              className="relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/30 hover:border-[#efbf04] transition-all group"
-              title={lang === 'en' ? 'Switch to Swedish' : 'Byt till engelska'}
-            >
-              <img alt={lang === 'en' ? 'EN' : 'SV'} className="h-full w-full object-cover" src={imgSweden1} />
-              <div className={`absolute inset-0 flex items-center justify-center text-[9px] font-black transition-all ${lang === 'en' ? 'bg-transparent' : 'bg-blue-700/80 text-white'}`}>
-                {lang === 'sv' ? 'SV' : ''}
-              </div>
-            </button>
-          </nav>
-
-          {/* Mobile Hamburger */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-white p-2 rounded-xl hover:bg-white/10 transition-colors"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {mobileMenuOpen
-                ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              }
-            </svg>
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="relative z-30 md:hidden bg-black/80 backdrop-blur-md px-4 pb-4 space-y-2"
-            >
-              {[
-                { to: '/about', label: tr.aboutUs },
-                { to: '/price', label: tr.price },
-                { to: '/bli-akare', label: tr.becomeDriver },
-              ].map(link => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-3 font-semibold text-white text-base border-b border-white/10 hover:text-[#efbf04] transition-colors"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <div className="flex items-center justify-between pt-2">
-                <button className="flex-1 mr-3 bg-[#efbf04] h-[44px] rounded-xl font-bold text-base text-white hover:bg-[#d9ab03] transition-all">
-                  {tr.bookATaxi.toUpperCase()}
-                </button>
-                <button
-                  onClick={toggleLang}
-                  className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-sm px-4 h-[44px] rounded-xl transition-all border border-white/20"
-                >
-                  <img alt="" className="h-5 w-5 rounded-full object-cover" src={imgSweden1} />
-                  {lang === 'en' ? 'EN' : 'SV'}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* ── Hero Text ── */}
-        <div className="relative z-10 mt-6 md:mt-10 text-center px-4 pb-10">
-          <h1 className="font-light text-3xl sm:text-4xl lg:text-[42px] text-white mb-8 md:mb-12 drop-shadow-md tracking-tight leading-tight">
-            {tr.heroTitle}
-          </h1>
-
-          {/* ── Route Selector ── */}
-          <div className="flex items-center justify-center max-w-[520px] mx-auto bg-white rounded-2xl shadow-xl overflow-visible">
-            <div className="flex flex-col flex-1 divide-y divide-gray-100">
-              {/* From */}
-              <div className="h-[52px] flex items-center px-4">
-                <PlacesAutocomplete
-                  value={from}
-                  onChange={setFrom}
-                  placeholder="from..."
-                  dotColor="#efbf04"
-                  className="w-full"
-                />
-              </div>
-              {/* To */}
-              <div className="h-[52px] flex items-center px-4">
-                <PlacesAutocomplete
-                  value={to}
-                  onChange={setTo}
-                  placeholder="To..."
-                  dotColor="#9ca3af"
-                  className="w-full"
-                />
-              </div>
+        <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-[112px] sm:pt-[136px] pb-12 grid lg:grid-cols-[1fr_440px] gap-10 lg:gap-16 items-center">
+          <div className="text-center lg:text-left text-white">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 backdrop-blur px-4 py-1.5 text-xs font-bold uppercase tracking-widest mb-5">
+              <span className="w-2 h-2 rounded-full bg-[#efbf04] animate-pulse" />
+              {t.eyebrow}
+            </p>
+            <h1 className="font-bold text-4xl sm:text-5xl xl:text-6xl leading-[1.1] tracking-tight drop-shadow-lg mb-5">
+              {tr.heroTitle}
+            </h1>
+            <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-[520px] mx-auto lg:mx-0 mb-7">{tr.dispatchOpen}</p>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <a href="tel:0188005050" className="flex items-center gap-2.5 rounded-full bg-white text-black px-6 py-3 font-bold text-lg shadow-lg hover:bg-gray-100 transition-all active:scale-95">
+                <Phone aria-hidden="true" className="w-5 h-5" />
+                018 800 50 50
+              </a>
             </div>
+            <ul className="mt-8 hidden sm:flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2">
+              {[tr.feature1Title, tr.feature2Title, tr.feature3Title].map(label => (
+                <li key={label} className="flex items-center gap-2 text-sm font-semibold">
+                  <span className="w-5 h-5 rounded-full bg-[#efbf04] text-black flex items-center justify-center">
+                    <Check aria-hidden="true" className="w-3.5 h-3.5" strokeWidth={3.5} />
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            {/* Swap Button */}
-            <div className="flex flex-col items-center gap-2 px-2">
+          {/* Booking card */}
+          <div id="boka" className="scroll-mt-4 w-full max-w-[460px] mx-auto bg-white rounded-[28px] p-5 sm:p-6 shadow-2xl">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">{tr.bookingDetails}</h2>
+
+            {/* Route */}
+            <div className="relative rounded-2xl border-2 border-gray-100 focus-within:border-[#efbf04] transition-colors mb-3">
+              <div className="h-[54px] flex items-center pl-4 pr-16 border-b border-gray-100">
+                <PlacesAutocomplete value={from} onChange={setFrom} placeholder={t.from} dotColor="#efbf04" className="w-full" />
+              </div>
+              <div className="h-[54px] flex items-center pl-4 pr-16">
+                <PlacesAutocomplete value={to} onChange={setTo} placeholder={t.to} dotColor="#111827" className="w-full" />
+              </div>
               <button
+                type="button"
                 onClick={swapRoute}
-                className="w-9 h-9 rounded-full bg-[#efbf04] hover:bg-[#d9ab03] flex items-center justify-center transition-all active:scale-90 shadow-md"
                 title={tr.swapRoute}
+                aria-label={tr.swapRoute}
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gray-900 text-[#efbf04] flex items-center justify-center shadow-md hover:bg-black transition-all active:scale-90"
               >
-                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
-                </svg>
+                <ArrowUpDown aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
 
             {/* Time */}
-            <button
-              onClick={() => setShowTimeModal(true)}
-              className="flex flex-col items-center justify-center gap-1 h-full px-4 border-l border-gray-100 hover:bg-gray-50 transition-colors flex-shrink-0 min-w-[80px]"
-            >
-              <img alt="Calendar" className="h-4 w-4 opacity-40" src={imgCalendar2} />
-              <span className="text-[10px] font-semibold text-gray-600 text-center leading-tight">
-                {departureTime === 'now'
-                  ? tr.travelNow
-                  : <>{fmtDate(selectedDate)}<br />{selectedTime}</>}
-              </span>
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      {/* ── Booking Card (hero-оос доор, тусдаа section) ── */}
-      <div className="bg-gray-50 py-8 px-4 flex justify-center">
-        <div className="bg-white rounded-[24px] w-full max-w-[460px] p-5 sm:p-6 shadow-xl border border-gray-100">
-
-          <AnimatePresence>
-            {bookingSuccess && (
-              <motion.div
-                key="success"
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-4 bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-green-700 text-sm font-medium flex items-center gap-2"
+            <div className="grid grid-cols-2 gap-1 bg-gray-100 rounded-xl p-1 mb-3">
+              <button
+                type="button"
+                aria-pressed={departureTime === 'now'}
+                onClick={() => setDepartureTime('now')}
+                className={`h-10 rounded-lg flex items-center justify-center gap-2 text-sm font-bold transition-all ${departureTime === 'now' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
               >
-                <span>✅</span> {tr.bookingSuccess}
-              </motion.div>
-            )}
-            {bookingError && (
-              <motion.div
-                key="error"
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-4 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-sm font-medium flex items-start gap-2"
+                <Clock aria-hidden="true" className="w-4 h-4" />
+                {tr.travelNow}
+              </button>
+              <button
+                type="button"
+                aria-pressed={departureTime !== 'now'}
+                onClick={() => setShowTimeModal(true)}
+                className={`h-10 rounded-lg flex items-center justify-center gap-2 text-sm font-bold transition-all ${departureTime !== 'now' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
               >
-                <svg className="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4a2 2 0 00-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
-                </svg>
-                <span className="flex-1">{bookingError}</span>
+                <CalendarDays aria-hidden="true" className="w-4 h-4" />
+                {departureTime === 'now' ? tr.selectTime : `${fmtDate(selectedDate)} ${selectedTime}`}
+              </button>
+            </div>
+
+            {/* Name, email, phone */}
+            <div className="space-y-2.5 mb-4">
+              {[
+                { icon: User, error: nameError, props: { type: 'text', name: 'name', autoComplete: 'name', maxLength: 80, placeholder: tr.fullName, value: name,
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value); setNameError(false); } } },
+                { icon: Mail, error: emailError, props: { type: 'email', name: 'email', autoComplete: 'email', maxLength: 120, placeholder: tr.email, value: email,
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setEmail(e.target.value); setEmailError(false); } } },
+                { icon: Phone, error: phoneError, props: { type: 'tel', name: 'phone', autoComplete: 'tel', maxLength: 20, placeholder: tr.mobileNumber, value: phone,
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setPhone(e.target.value.replace(/[^\d\s+()-]/g, '')); setPhoneError(false); } } },
+              ].map(({ icon: Icon, error, props }) => (
+                <label key={props.name} className={`border-2 rounded-xl h-12 px-3.5 flex items-center gap-3 transition-colors ${error ? 'border-red-400 bg-red-50/40' : 'border-gray-100 focus-within:border-[#efbf04]'}`}>
+                  <Icon aria-hidden="true" className={`w-4 h-4 flex-shrink-0 ${error ? 'text-red-400' : 'text-gray-400'}`} />
+                  <input {...props} aria-label={props.placeholder} className="w-full font-medium text-sm text-gray-900 placeholder:text-gray-400 outline-none bg-transparent" />
+                </label>
+              ))}
+            </div>
+
+            {/* Options */}
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              {[
+                { icon: Users, label: `${passengers} ${t.seats}${selectedCarSize === 2 ? ` · ${t.bus}` : ''}`, active: true, pressed: undefined, onClick: () => setShowCarSizeModal(true) },
+                { icon: Baby, label: tr.childSeat, active: hasChild, pressed: hasChild, onClick: () => setHasChild(!hasChild) },
+                { icon: PawPrint, label: tr.petFriendly, active: hasPet, pressed: hasPet, onClick: () => setHasPet(!hasPet) },
+              ].map(({ icon: Icon, label, active, pressed, onClick }, i) => (
                 <button
-                  onClick={() => setBookingError('')}
-                  className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0"
-                  aria-label="Close"
+                  key={i}
+                  type="button"
+                  aria-pressed={pressed}
+                  onClick={onClick}
+                  className={`h-[72px] rounded-2xl border-2 flex flex-col items-center justify-center gap-1.5 px-1 transition-all active:scale-95 ${active ? 'border-[#efbf04] bg-[#efbf04]/15 text-gray-900' : 'border-gray-100 text-gray-400 hover:border-gray-300'}`}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <Icon aria-hidden="true" className="w-5 h-5" />
+                  <span className="text-[11px] font-bold leading-tight text-center">{label}</span>
                 </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <h2 className="text-lg font-bold text-gray-900 mb-4">{tr.bookingDetails}</h2>
-
-          {/* Name, Email & Phone */}
-          <div className="space-y-2.5 mb-5">
-            {/* Name */}
-            <div className={`border rounded-xl h-[44px] px-3.5 flex items-center gap-2.5 transition-all bg-gray-50/50 ${
-              nameError
-                ? 'border-red-400 ring-1 ring-red-200'
-                : 'border-gray-200 focus-within:border-[#efbf04] focus-within:ring-1 focus-within:ring-[#efbf04]/30'
-            }`}>
-              <svg className={`w-4 h-4 flex-shrink-0 ${nameError ? 'text-red-400' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              <input
-                type="text"
-                name="name"
-                autoComplete="name"
-                placeholder={tr.fullName}
-                value={name}
-                onChange={e => { setName(e.target.value); if (nameError) setNameError(false); }}
-                maxLength={80}
-                className="w-full font-medium text-sm text-gray-800 placeholder:text-gray-400 outline-none bg-transparent"
-              />
+              ))}
             </div>
 
-            {/* Email */}
-            <div className={`border rounded-xl h-[44px] px-3.5 flex items-center gap-2.5 transition-all bg-gray-50/50 ${
-              emailError
-                ? 'border-red-400 ring-1 ring-red-200'
-                : 'border-gray-200 focus-within:border-[#efbf04] focus-within:ring-1 focus-within:ring-[#efbf04]/30'
-            }`}>
-              <svg className={`w-4 h-4 flex-shrink-0 ${emailError ? 'text-red-400' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                inputMode="email"
-                placeholder={tr.email}
-                value={email}
-                onChange={e => { setEmail(e.target.value); if (emailError) setEmailError(false); }}
-                maxLength={120}
-                className="w-full font-medium text-sm text-gray-800 placeholder:text-gray-400 outline-none bg-transparent"
-              />
+            {/* Result, right above the button so it is seen */}
+            <div aria-live="polite">
+              {bookingSuccess && (
+                <p className="mb-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-green-700 text-sm font-medium">✅ {tr.bookingSuccess}</p>
+              )}
+              {bookingError && (
+                <p className="mb-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-sm font-medium">{bookingError}</p>
+              )}
             </div>
 
-            {/* Phone */}
-            <div className={`border rounded-xl h-[44px] px-3.5 flex items-center gap-2.5 transition-all bg-gray-50/50 ${
-              phoneError
-                ? 'border-red-400 ring-1 ring-red-200'
-                : 'border-gray-200 focus-within:border-[#efbf04] focus-within:ring-1 focus-within:ring-[#efbf04]/30'
-            }`}>
-              <svg className={`w-4 h-4 flex-shrink-0 ${phoneError ? 'text-red-400' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <input
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-                inputMode="tel"
-                placeholder={tr.mobileNumber}
-                value={phone}
-                onChange={e => {
-                  const cleaned = e.target.value.replace(/[^\d\s+()-]/g, '');
-                  setPhone(cleaned);
-                  if (phoneError) setPhoneError(false);
-                }}
-                maxLength={20}
-                className="w-full font-medium text-sm text-gray-800 placeholder:text-gray-400 outline-none bg-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Options Grid */}
-          <div className="grid grid-cols-3 gap-2 mb-5">
-            {/* Vehicle */}
             <button
-              onClick={() => setShowCarSizeModal(true)}
-              className="bg-[#efbf04] h-[68px] rounded-xl flex flex-col items-center justify-center hover:brightness-105 active:scale-95 transition-all text-white shadow-sm"
+              type="button"
+              onClick={handleBookNow}
+              className="group w-full h-14 rounded-2xl bg-[#efbf04] text-black font-bold text-base flex items-center justify-center gap-2 shadow-lg hover:bg-[#d9ab03] active:scale-[0.98] transition-all"
             >
-              <div className="flex items-center gap-1 mb-1">
-                <span className="text-lg font-bold leading-none">{passengers}</span>
-                <img alt="" className="h-3.5 w-3.5 brightness-0 invert" src={imgUser2} />
-              </div>
-              <span className="text-[10px] font-bold uppercase tracking-wide opacity-90">{carSizes[selectedCarSize].label}</span>
-            </button>
-
-            {/* Child Seat */}
-            <button
-              onClick={() => setHasChild(!hasChild)}
-              className={`rounded-xl h-[68px] flex flex-col items-center justify-center gap-1.5 border-2 transition-all active:scale-95 ${
-                hasChild ? 'bg-[#efbf04] border-[#efbf04] text-white' : 'bg-white border-gray-100 text-gray-400 hover:border-gray-200'
-              }`}
-            >
-              <img alt="Child" className={`h-5 w-5 ${hasChild ? 'brightness-0 invert' : ''}`} src={imgToddler2} />
-              <span className="text-[9px] font-bold uppercase tracking-wide">{tr.childSeat}</span>
-            </button>
-
-            {/* Pet */}
-            <button
-              onClick={() => setHasPet(!hasPet)}
-              className={`rounded-xl h-[68px] flex flex-col items-center justify-center gap-1.5 border-2 transition-all active:scale-95 ${
-                hasPet ? 'bg-[#efbf04] border-[#efbf04] text-white' : 'bg-white border-gray-100 text-gray-400 hover:border-gray-200'
-              }`}
-            >
-              <img alt="Pet" className={`h-5 w-5 ${hasPet ? 'brightness-0 invert' : ''}`} src={imgPawprint2} />
-              <span className="text-[9px] font-bold uppercase tracking-wide">{tr.petFriendly}</span>
+              {tr.bookNow}
+              <ArrowRight aria-hidden="true" className="w-5 h-5 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
-
-          {/* Book Now */}
-          <button
-            onClick={handleBookNow}
-            className="w-full bg-black text-white h-[48px] rounded-xl font-bold text-[15px] hover:bg-gray-800 active:scale-95 transition-all shadow-lg"
-          >
-            {tr.bookNow}
-          </button>
         </div>
-      </div>
+      </section>
 
       {/* ── Main Content ── */}
       <div className="pt-10 pb-16 lg:pb-[100px] px-4 sm:px-8 md:px-16 lg:px-[100px] xl:px-[140px]">

@@ -1,87 +1,25 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
 import { useLang } from '../../context/LanguageContext';
 import { usePrices, formatNumber } from '../../utils/prices';
 import imgImage7 from "../../assets/price.png";
 import imgPhoneCall3 from "figma:asset/8b7f304019cb97a901102646b7e8126fdb490f7b.png";
-import imgBlackCopy34X1 from "figma:asset/5ebefb298d45f77f13c9f3c3d21fc45a4fcd64f7.png";
-import imgSweden1 from "figma:asset/854638555389ddcac54d066581f19318be52d6b1.png";
 import SiteFooter from './SiteFooter';
+import SiteHeader from './SiteHeader';
 
 export default function PricePage() {
-  const { tr, lang, toggleLang } = useLang();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { tr } = useLang();
   const prices = usePrices();
 
   return (
     <div className="bg-white relative min-h-screen font-['Rubik',sans-serif]">
 
       {/* ── Header ── */}
-      <div className="relative h-[320px] sm:h-[380px] md:h-[454px]">
+      <div className="relative h-[380px] sm:h-[400px] md:h-[454px]">
         <div className="absolute inset-0">
           <img alt="" className="h-full w-full object-cover object-top" src={imgImage7} />
           <div className="absolute inset-0 bg-black/50" />
         </div>
 
-        {/* Nav */}
-        <div className="absolute left-0 top-0 right-0 z-20 px-4 sm:px-8 lg:px-[61px] pt-6">
-          <div className="flex items-center justify-between">
-            <Link to="/">
-              <img alt="Nordic Uppsala Taxi" className="h-[75px] w-[75px] sm:h-[100px] sm:w-[100px] lg:h-[130px] lg:w-[130px] brightness-0 invert" src={imgBlackCopy34X1} />
-            </Link>
-
-            {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6 lg:gap-8">
-              <Link to="/about" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.aboutUs}</Link>
-              <Link to="/price" className="font-bold text-sm text-[#efbf04] tracking-wide border-b-2 border-[#efbf04] pb-0.5">{tr.price}</Link>
-              <Link to="/" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.bookATaxi}</Link>
-              <Link to="/bli-akare" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.becomeDriver}</Link>
-              <button
-                onClick={toggleLang}
-                className="relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/30 hover:border-[#efbf04] transition-all"
-                title={lang === 'en' ? 'Switch to Swedish' : 'Byt till engelska'}
-              >
-                <img alt="" className="h-full w-full object-cover" src={imgSweden1} />
-                <div className={`absolute inset-0 flex items-center justify-center text-[9px] font-black ${lang === 'sv' ? 'bg-blue-700/80 text-white' : 'bg-transparent'}`}>
-                  {lang === 'sv' ? 'SV' : ''}
-                </div>
-              </button>
-            </nav>
-
-            {/* Mobile Hamburger */}
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-white p-2 rounded-xl hover:bg-white/10 transition-colors">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen
-                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                }
-              </svg>
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="md:hidden bg-black/80 backdrop-blur-md rounded-xl mt-3 p-4 space-y-2">
-                {[
-                  { to: '/about', label: tr.aboutUs },
-                  { to: '/price', label: tr.price },
-                  { to: '/', label: tr.bookATaxi },
-                  { to: '/bli-akare', label: tr.becomeDriver },
-                ].map(link => (
-                  <Link key={link.to} to={link.to} onClick={() => setMobileMenuOpen(false)} className="block py-2.5 font-semibold text-white text-base border-b border-white/10 hover:text-[#efbf04] transition-colors last:border-0">
-                    {link.label}
-                  </Link>
-                ))}
-                <button onClick={toggleLang} className="flex items-center gap-2 bg-white/10 text-white font-bold text-sm px-4 h-[40px] rounded-xl w-full mt-2">
-                  <img alt="" className="h-5 w-5 rounded-full object-cover" src={imgSweden1} />
-                  {lang === 'en' ? 'EN → SV' : 'SV → EN'}
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <SiteHeader />
 
         {/* Hero */}
         <div className="absolute left-1/2 -translate-x-1/2 bottom-8 sm:bottom-10 z-10 text-center w-full px-4">
