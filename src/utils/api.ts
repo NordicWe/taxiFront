@@ -103,12 +103,25 @@ export const api = {
 
   // ── Driver applications ──────────────────────────────────────────────────
   async sendApplication(application: {
+    role: 'akare' | 'forare';
     name: string;
     email: string;
     phone: string;
-    company: string;
-    vehicle: string;
+    city: string;
+    experience: string;
+    hours: string;
+    startDate: string;
     message: string;
+    company: string;
+    orgNumber: string;
+    permit: boolean;
+    vehicleCount: string;
+    vehicle: string;
+    fuel: string;
+    license: boolean;
+    regionCert: boolean;
+    cpr: boolean;
+    cv?: { name: string; content: string }; // content: base64
     faxNumber: string;
   }): Promise<{ confirmationSent: boolean }> {
     const data = await request<{ confirmationSent?: boolean }>('POST', '/api/applications', application);
