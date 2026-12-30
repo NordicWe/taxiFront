@@ -9,12 +9,6 @@ import imgUser2 from "figma:asset/8aa237a7f5aede14c1e28d9f958d1bdd0d9c5cd9.png";
 import imgToddler2 from "figma:asset/813fe78407af17963e4b54add032c87b1900d292.png";
 import imgPawprint2 from "figma:asset/560e216b22c0a68f1591edc5029f1d965aba8ba3.png";
 import imgSweden1 from "figma:asset/854638555389ddcac54d066581f19318be52d6b1.png";
-import imgImage3 from "figma:asset/6ea8d1ffeee99583f9dd6f44c9d99046f60eb971.png";
-import imgImage4 from "figma:asset/e38317241a37517e2bff1d220908366e55f1d508.png";
-import imgPhoneCall1 from "figma:asset/1a67329c0c4e11529c60e156b41c100da977b790.png";
-import imgGps11 from "figma:asset/6b04569393a3d13d496db99adbdb9b8f07dd8d75.png";
-import imgEmail1 from "figma:asset/983082677ce2adf17214594f1b83e51d932a2242.png";
-import imgBlackCopy24X1 from "figma:asset/3c567e19fb5378f6ac3879e4a5d32c0222721849.png";
 import imgCar2 from "figma:asset/f8ff77d6247b49d7a0f7da10724acf94c9cebace.png";
 import imgCar5 from "figma:asset/ec3d4b031d3633d9bfc6399a2acf969b9caaae31.png";
 import imgUser12 from "figma:asset/ff85d0c52f1a84effb22fc31361c68690977a8a9.png";
@@ -22,6 +16,7 @@ import imgTimeLeft2 from "figma:asset/25722d3a34844e7fa0546a18766dfd34c494c807.p
 import { addBooking } from '../../utils/bookings';
 import { loadPrices } from '../../utils/prices';
 import PlacesAutocomplete from '../../components/PlacesAutocomplete';
+import SiteFooter from './SiteFooter';
 
 interface CarSize { passengers: number; label: string }
 
@@ -529,64 +524,7 @@ export default function HomePage() {
       </div>
 
       {/* ── Footer ── */}
-      <footer className="border-t-[5px] border-black bg-[#efbf04]">
-        <div className="h-0 border-t-[3px] border-black border-dashed" />
-        <div className="px-4 sm:px-8 lg:px-[138px] py-12 lg:py-16">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
-            <div className="sm:col-span-2 lg:col-span-1">
-              <img alt="Nordic Uppsala Taxi" className="h-[130px] w-[130px] lg:h-[170px] lg:w-[170px] mb-5" src={imgBlackCopy24X1} />
-              <p className="text-sm text-black leading-relaxed max-w-[240px]">{tr.footerDesc}</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-base text-black mb-5 uppercase tracking-wide">{tr.sitelinks}</h3>
-              <div className="space-y-3">
-                {[
-                  { to: '/about', label: tr.aboutUs },
-                  { to: '/price', label: tr.price },
-                  { to: '/', label: tr.bookATaxi },
-                  { to: '/bli-akare', label: tr.becomeDriver },
-                ].map(l => (
-                  <Link key={l.to} to={l.to} className="block text-sm text-black hover:underline font-medium">{l.label}</Link>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h3 className="font-bold text-base text-black mb-5 uppercase tracking-wide">{tr.contact}</h3>
-              <div className="space-y-3">
-                <p className="text-sm font-semibold text-black">{tr.bookingHours}<br /><span className="font-normal text-black/70">{tr.monSun}</span></p>
-                <div className="flex items-center gap-2.5">
-                  <img alt="" className="h-5 w-5 flex-shrink-0" src={imgPhoneCall1} />
-                  <span className="text-sm font-semibold text-black">018 800 50 50</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <img alt="" className="h-5 w-5 flex-shrink-0 mt-0.5" src={imgGps11} />
-                  <span className="text-sm text-black leading-relaxed">Strandbodkilen 1, 753 24 Uppsala<br />00:00 – 24/7</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <img alt="" className="h-5 w-5 flex-shrink-0" src={imgEmail1} />
-                  <span className="text-sm text-black">bokning@nordicuppsalataxi.se</span>
-                </div>
-              </div>
-            </div>
-            <div>
-              <h3 className="font-bold text-base text-black mb-5 uppercase tracking-wide">{tr.downloadApp}</h3>
-              <p className="text-xs text-black/60 mb-4">{tr.swedish}</p>
-              <img alt="App Store" className="h-[60px] w-[120px] mb-3 object-contain" src={imgImage3} />
-              <img alt="Google Play" className="h-[35px] w-[115px] rounded-[5px] object-contain" src={imgImage4} />
-            </div>
-          </div>
-        </div>
-        <div className="border-t border-black py-4 px-4 sm:px-8 lg:px-[138px]">
-          <div className="flex flex-wrap gap-3 justify-end text-sm">
-            {[tr.travelTerms, tr.gdpr, tr.safety, tr.cookie].map((label, i, arr) => (
-              <span key={label} className="flex items-center gap-3">
-                <a href="#" className="text-black hover:underline font-medium">{label}</a>
-                {i < arr.length - 1 && <span className="text-black/40">|</span>}
-              </span>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       {/* ── Car Size Modal ── */}
       <AnimatePresence>
