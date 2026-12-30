@@ -156,6 +156,7 @@ function start(
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); // throws without WebGL
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.style.display = 'block';
+  renderer.domElement.style.position = 'absolute'; // so it can never widen the layout
   container.appendChild(renderer.domElement);
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -316,31 +317,82 @@ export function mountRoadScene(container: HTMLElement) {
   const { car, wheels, headlights, signLight } = createTaxi();
   add(scene, car, 0, 0, 0.6);
 
-  // Click or tap: the taxi hops and flashes its lights. The pointer moves the view a little.
+  // Tap: the taxi hops and flashes its lights. The pointer moves the view a little.
   let jump = 0;
   let lookX = 0;
-  const onClick = () => { if (jump <= 0) jump = 1; };
+
+  // Driving: `held` is what the visitor presses now, `facing` is where the taxi points
+  let held = 0;
+  let facing = 1;
+  let velocity = 6;
+  const drive = (direction: -1 | 0 | 1) => {
+    held = direction;
+    if (direction) facing = direction;
+  };
+
+  // Drag sideways to drive, tap to make the taxi hop
+  let pressX: number | null = null;
+  let dragged = false;
+  const onDown = (e: PointerEvent) => {
+    pressX = e.clientX;
+    dragged = false;
+    container.setPointerCapture(e.pointerId);
+  };
   const onMove = (e: PointerEvent) => {
+    if (pressX !== null) {
+      const dx = e.clientX - pressX;
+      if (Math.abs(dx) > 12) {
+        dragged = true;
+        drive(dx > 0 ? 1 : -1);
+      }
+      return;
+    }
     const r = container.getBoundingClientRect();
     lookX = (e.clientX - r.left) / r.width - 0.5;
   };
-  container.addEventListener('click', onClick);
+  const onUp = () => {
+    if (pressX !== null && !dragged && jump <= 0) jump = 1;
+    pressX = null;
+    drive(0);
+  };
+  const onCancel = () => { pressX = null; drive(0); };
+
+  // Arrow keys, only while the road is on screen and nobody is typing
+  const keyDirection = (key: string) => (key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0);
+  const onKeyDown = (e: KeyboardEvent) => {
+    const direction = keyDirection(e.key);
+    if (!direction || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
+    const r = container.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) drive(direction);
+  };
+  const onKeyUp = (e: KeyboardEvent) => { if (keyDirection(e.key) === held) drive(0); };
+
+  container.addEventListener('pointerdown', onDown);
   container.addEventListener('pointermove', onMove);
+  container.addEventListener('pointerup', onUp);
+  container.addEventListener('pointercancel', onCancel);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onCancel);
 
   let distance = 10;
   camera.position.set(0, 3, distance);
   camera.lookAt(0, 1.7, 0);
 
   const { stop } = start(container, scene, camera, (dt, time) => {
+    const ease = (rate: number) => Math.min(1, dt * rate);
+    velocity += ((held ? held * 14 : facing * 6) - velocity) * ease(3);
     moving.forEach(({ object, speed, span }) => {
-      object.position.x -= speed * dt;
+      object.position.x -= speed * (velocity / 6) * dt;
       if (object.position.x < -span / 2) object.position.x += span;
+      if (object.position.x > span / 2) object.position.x -= span;
     });
-    wheels.forEach(w => { w.rotation.z -= (6 / 0.46) * dt; });
+    wheels.forEach(w => { w.rotation.z -= (Math.abs(velocity) / 0.46) * dt; });
+    car.rotation.y += ((facing > 0 ? 0 : Math.PI) - car.rotation.y) * ease(7); // turns around
     jump = Math.max(0, jump - dt * 1.6);
     car.position.y = Math.sin(time * 9) * 0.025 + Math.sin(jump * Math.PI) * 0.9;
     car.rotation.z = Math.sin(jump * Math.PI * 2) * 0.07;
-    car.position.x = Math.sin(time * 0.5) * 0.5;
+    car.position.x += (held * 2.6 + Math.sin(time * 0.5) * 0.5 - car.position.x) * ease(2);
     const flash = jump > 0 ? 1 + Math.abs(Math.sin(jump * 22)) * 1.4 : 1;
     headlights.forEach(h => h.scale.setScalar(0.9 * flash));
     signLight.scale.setScalar(1.5 + Math.sin(time * 3) * 0.2);
@@ -353,11 +405,17 @@ export function mountRoadScene(container: HTMLElement) {
     camera.lookAt(0, 1.7, 0);
   });
 
-  return () => {
-    container.removeEventListener('click', onClick);
+  const dispose = () => {
+    container.removeEventListener('pointerdown', onDown);
     container.removeEventListener('pointermove', onMove);
+    container.removeEventListener('pointerup', onUp);
+    container.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onCancel);
     stop();
   };
+  return { dispose, drive };
 }
 
 // ── Scene 2: a turning taxi that can be dragged around ─────────────────────
