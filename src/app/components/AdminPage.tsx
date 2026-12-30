@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router';
 import { type Booking } from '../../utils/bookings';
 import { api, clearToken } from '../../utils/api';
+import PriceEditor from './PriceEditor';
 
 type StatusFilter = 'all' | Booking['status'];
 type Lang = 'en' | 'sv';
@@ -35,6 +36,8 @@ const T = {
     // Page
     bookingMgmt: 'Booking Management',
     bookingMgmtSub: 'View and manage all taxi bookings.',
+    tabBookings: 'Bookings',
+    tabPrices: 'Prices',
     // Stats
     total: 'Total',
     pending: 'Pending',
@@ -116,6 +119,8 @@ const T = {
     // Page
     bookingMgmt: 'Bokningshantering',
     bookingMgmtSub: 'Visa och hantera alla taxibokningar.',
+    tabBookings: 'Bokningar',
+    tabPrices: 'Priser',
     // Stats
     total: 'Totalt',
     pending: 'Väntar',
@@ -209,6 +214,7 @@ export default function AdminPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
+  const [view, setView] = useState<'bookings' | 'prices'>('bookings');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -642,6 +648,23 @@ export default function AdminPage() {
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
 
+        <div className="flex gap-2 mb-6">
+          {(['bookings', 'prices'] as const).map(v => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                view === v ? 'bg-[#efbf04] text-black shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+              }`}
+            >
+              {v === 'bookings' ? tr.tabBookings : tr.tabPrices}
+            </button>
+          ))}
+        </div>
+
+        {view === 'prices' && <PriceEditor lang={lang} />}
+
+        {view === 'bookings' && (<>
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">{tr.bookingMgmt}</h1>
           <p className="text-gray-500 text-sm mt-1">{tr.bookingMgmtSub}</p>
@@ -848,6 +871,7 @@ export default function AdminPage() {
             {tr.showing} {filtered.length} {tr.of} {bookings.length} {tr.bookingsLabel}
           </div>
         </div>
+        </>)}
       </div>
 
       {/* Detail Drawer */}

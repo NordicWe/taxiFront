@@ -87,6 +87,7 @@ export default function AboutPage() {
               <Link to="/about" className="font-bold text-sm text-[#efbf04] tracking-wide border-b-2 border-[#efbf04] pb-0.5">{tr.aboutUs}</Link>
               <Link to="/price" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.price}</Link>
               <Link to="/" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.bookATaxi}</Link>
+              <Link to="/bli-akare" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.becomeDriver}</Link>
               <button
                 onClick={toggleLang}
                 className="relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/30 hover:border-[#efbf04] transition-all"
@@ -117,6 +118,7 @@ export default function AboutPage() {
                   { to: '/about', label: tr.aboutUs },
                   { to: '/price', label: tr.price },
                   { to: '/', label: tr.bookATaxi },
+                  { to: '/bli-akare', label: tr.becomeDriver },
                 ].map(link => (
                   <Link key={link.to} to={link.to} onClick={() => setMobileMenuOpen(false)} className="block py-2.5 font-semibold text-white text-base border-b border-white/10 hover:text-[#efbf04] transition-colors last:border-0">
                     {link.label}
@@ -198,7 +200,7 @@ export default function AboutPage() {
             <div>
               <h3 className="font-bold text-base text-black mb-5 uppercase tracking-wide">{tr.sitelinks}</h3>
               <div className="space-y-3">
-                {[{ to: '/about', label: tr.aboutUs }, { to: '/price', label: tr.price }, { to: '/', label: tr.bookATaxi }].map(l => (
+                {[{ to: '/about', label: tr.aboutUs }, { to: '/price', label: tr.price }, { to: '/', label: tr.bookATaxi }, { to: '/bli-akare', label: tr.becomeDriver }].map(l => (
                   <Link key={l.to} to={l.to} className="block text-sm text-black hover:underline font-medium">{l.label}</Link>
                 ))}
               </div>

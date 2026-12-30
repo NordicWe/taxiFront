@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLang } from '../../context/LanguageContext';
+import { usePrices, formatNumber } from '../../utils/prices';
 import imgImage7 from "../../assets/price.png";
 import imgPhoneCall3 from "figma:asset/8b7f304019cb97a901102646b7e8126fdb490f7b.png";
 import imgBlackCopy34X1 from "figma:asset/5ebefb298d45f77f13c9f3c3d21fc45a4fcd64f7.png";
@@ -16,6 +17,7 @@ import imgBlackCopy24X1 from "figma:asset/3c567e19fb5378f6ac3879e4a5d32c02227218
 export default function PricePage() {
   const { tr, lang, toggleLang } = useLang();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const prices = usePrices();
 
   return (
     <div className="bg-white relative min-h-screen font-['Rubik',sans-serif]">
@@ -39,6 +41,7 @@ export default function PricePage() {
               <Link to="/about" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.aboutUs}</Link>
               <Link to="/price" className="font-bold text-sm text-[#efbf04] tracking-wide border-b-2 border-[#efbf04] pb-0.5">{tr.price}</Link>
               <Link to="/" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.bookATaxi}</Link>
+              <Link to="/bli-akare" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">{tr.becomeDriver}</Link>
               <button
                 onClick={toggleLang}
                 className="relative h-8 w-8 rounded-full overflow-hidden border-2 border-white/30 hover:border-[#efbf04] transition-all"
@@ -70,6 +73,7 @@ export default function PricePage() {
                   { to: '/about', label: tr.aboutUs },
                   { to: '/price', label: tr.price },
                   { to: '/', label: tr.bookATaxi },
+                  { to: '/bli-akare', label: tr.becomeDriver },
                 ].map(link => (
                   <Link key={link.to} to={link.to} onClick={() => setMobileMenuOpen(false)} className="block py-2.5 font-semibold text-white text-base border-b border-white/10 hover:text-[#efbf04] transition-colors last:border-0">
                     {link.label}
@@ -132,14 +136,14 @@ export default function PricePage() {
                   <p className="font-bold text-gray-900 text-base">{tr.passengers14}</p>
                   <p className="text-sm text-gray-500">{tr.passengers14Sub}</p>
                 </div>
-                <p className="font-black text-2xl text-gray-900">595 <span className="text-sm font-semibold text-gray-500">SEK</span></p>
+                <p className="font-black text-2xl text-gray-900">{formatNumber(prices?.standard)} <span className="text-sm font-semibold text-gray-500">SEK</span></p>
               </div>
               <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 flex items-center justify-between">
                 <div>
                   <p className="font-bold text-gray-900 text-base">{tr.passengers58}</p>
                   <p className="text-sm text-gray-500">{tr.passengers58Sub}</p>
                 </div>
-                <p className="font-black text-2xl text-gray-900">1 095 <span className="text-sm font-semibold text-gray-500">SEK</span></p>
+                <p className="font-black text-2xl text-gray-900">{formatNumber(prices?.large)} <span className="text-sm font-semibold text-gray-500">SEK</span></p>
               </div>
             </div>
             <p className="text-sm text-gray-500 leading-relaxed">{tr.allPricesFixed}</p>
@@ -164,26 +168,11 @@ export default function PricePage() {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  { to: 'Arlanda flygplats (ARN)', price: '595 kr' },
-                  { to: 'Bromma flygplats (BMA)', price: '965 kr' },
-                  { to: 'Skavsta flygplats (NYO)', price: '2280 kr' },
-                  { to: 'Västerås flygplats (VST)', price: '1045 kr' },
-                  { to: 'Cityterminalen Centralstation', price: '1005 kr' },
-                  { to: 'Arlanda Express Tåget', price: '990 kr' },
-                  { to: 'Älvsjö Mässan', price: '1095 kr' },
-                  { to: 'Kista Mässan', price: '875 kr' },
-                  { to: 'Globen', price: '1120 kr' },
-                  { to: 'Enköping', price: '700 kr' },
-                  { to: 'Uppsala (inom stad)', price: '110 kr' },
-                  { to: 'Viking Line', price: '1035 kr' },
-                  { to: 'Silja Line', price: '1005 kr' },
-                  { to: 'Birka Cruises', price: '1035 kr' },
-                ].map((row, i) => (
+                {prices?.routes.map((row, i) => (
                   <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                     <td className="px-4 sm:px-5 py-3 text-sm text-gray-700 font-medium">{tr.uppsalaLabel}</td>
                     <td className="px-4 sm:px-5 py-3 text-sm text-gray-700">{row.to}</td>
-                    <td className="px-4 sm:px-5 py-3 text-sm font-bold text-gray-900 text-right whitespace-nowrap">{row.price}</td>
+                    <td className="px-4 sm:px-5 py-3 text-sm font-bold text-gray-900 text-right whitespace-nowrap">{formatNumber(row.price)} kr</td>
                   </tr>
                 ))}
               </tbody>
@@ -218,7 +207,7 @@ export default function PricePage() {
             <div>
               <h3 className="font-bold text-base text-black mb-5 uppercase tracking-wide">{tr.sitelinks}</h3>
               <div className="space-y-3">
-                {[{ to: '/about', label: tr.aboutUs }, { to: '/price', label: tr.price }, { to: '/', label: tr.bookATaxi }].map(l => (
+                {[{ to: '/about', label: tr.aboutUs }, { to: '/price', label: tr.price }, { to: '/', label: tr.bookATaxi }, { to: '/bli-akare', label: tr.becomeDriver }].map(l => (
                   <Link key={l.to} to={l.to} className="block text-sm text-black hover:underline font-medium">{l.label}</Link>
                 ))}
               </div>

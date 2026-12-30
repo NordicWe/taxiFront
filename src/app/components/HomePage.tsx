@@ -20,6 +20,7 @@ import imgCar5 from "figma:asset/ec3d4b031d3633d9bfc6399a2acf969b9caaae31.png";
 import imgUser12 from "figma:asset/ff85d0c52f1a84effb22fc31361c68690977a8a9.png";
 import imgTimeLeft2 from "figma:asset/25722d3a34844e7fa0546a18766dfd34c494c807.png";
 import { addBooking } from '../../utils/bookings';
+import { loadPrices } from '../../utils/prices';
 import PlacesAutocomplete from '../../components/PlacesAutocomplete';
 
 interface CarSize { passengers: number; label: string }
@@ -139,6 +140,7 @@ export default function HomePage() {
     }
 
     try {
+      const prices = await loadPrices();
       await addBooking({
         name: trimmedName,
         email: trimmedEmail,
@@ -152,7 +154,7 @@ export default function HomePage() {
         departureTime: departureTime === 'now'
           ? new Date().toLocaleString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
           : buildDepartureTime(selectedDate, selectedTime),
-        price: passengers >= 5 ? 1095 : 595,
+        price: passengers >= 5 ? prices.large : prices.standard,
       });
       setBookingSuccess(true);
       setBookingError('');
@@ -200,6 +202,9 @@ export default function HomePage() {
             <Link to="/price" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">
               {tr.price}
             </Link>
+            <Link to="/bli-akare" className="font-bold text-sm text-white hover:text-[#efbf04] transition-colors tracking-wide">
+              {tr.becomeDriver}
+            </Link>
             <button className="bg-[#efbf04] h-[38px] rounded-full px-6 lg:px-7 font-bold text-sm text-white hover:bg-[#d9ab03] transition-all shadow-lg active:scale-95 tracking-wide">
               {tr.bookATaxi.toUpperCase()}
             </button>
@@ -242,6 +247,7 @@ export default function HomePage() {
               {[
                 { to: '/about', label: tr.aboutUs },
                 { to: '/price', label: tr.price },
+                { to: '/bli-akare', label: tr.becomeDriver },
               ].map(link => (
                 <Link
                   key={link.to}
@@ -538,6 +544,7 @@ export default function HomePage() {
                   { to: '/about', label: tr.aboutUs },
                   { to: '/price', label: tr.price },
                   { to: '/', label: tr.bookATaxi },
+                  { to: '/bli-akare', label: tr.becomeDriver },
                 ].map(l => (
                   <Link key={l.to} to={l.to} className="block text-sm text-black hover:underline font-medium">{l.label}</Link>
                 ))}
