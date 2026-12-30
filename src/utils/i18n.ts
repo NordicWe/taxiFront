@@ -6,6 +6,7 @@ export const t = {
     aboutUs: 'About Us',
     price: 'Price',
     bookATaxi: 'Book a Taxi',
+    becomeDriver: 'Drive with us',
     admin: 'Admin',
 
     // Hero
@@ -150,6 +151,7 @@ export const t = {
     aboutUs: 'Om oss',
     price: 'Pris',
     bookATaxi: 'Boka taxi',
+    becomeDriver: 'Bli åkare',
     admin: 'Admin',
 
     // Hero

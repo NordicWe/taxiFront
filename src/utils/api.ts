@@ -1,4 +1,5 @@
 import type { Booking } from './bookings';
+import type { Prices } from './prices';
 
 // Production-д Vercel env (VITE_API_URL), локал dev-д localhost.
 // Төгсгөлийн "/" тэмдэгийг устгана — давхар slash (//api/...) үүсэхээс сэргийлнэ.
@@ -87,6 +88,29 @@ export const api = {
     newPassword: string;
   }): Promise<void> {
     await request('POST', '/api/admin/change-credentials', payload);
+  },
+
+  // ── Prices ───────────────────────────────────────────────────────────────
+  async getPrices(): Promise<Prices> {
+    const data = await request<{ success: boolean; data: Prices }>('GET', '/api/prices');
+    return data.data;
+  },
+
+  async updatePrices(prices: Prices): Promise<Prices> {
+    const data = await request<{ success: boolean; data: Prices }>('PUT', '/api/prices', prices);
+    return data.data;
+  },
+
+  // ── Driver applications ──────────────────────────────────────────────────
+  async sendApplication(application: {
+    name: string;
+    email: string;
+    phone: string;
+    company: string;
+    vehicle: string;
+    message: string;
+  }): Promise<void> {
+    await request('POST', '/api/applications', application);
   },
 
   // ── Bookings ─────────────────────────────────────────────────────────────

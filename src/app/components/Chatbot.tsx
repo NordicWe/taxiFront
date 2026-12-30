@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLang } from '../../context/LanguageContext';
+import { usePrices, formatNumber } from '../../utils/prices';
 
 type FAQ = { q: string; a: string };
 type Category = { id: string; icon: string; title: string; faqs: FAQ[] };
@@ -60,7 +61,7 @@ const categoriesSv: Category[] = [
     title: 'Service & Specialbehov',
     faqs: [
       { q: 'Har ni barnstol?', a: 'Ja, ange det vid bokning.' },
-      { q: 'Har ni bilbarnstolar?', a: 'Vi erbjuder bakåtvänd bilbarnstol för barn från cirka 9 månaders ålder eller från 9 kg. För mindre barn erbjuder vi tyvärr inte babyskydd, men du är välkommen att ta med eget babyskydd och montera det i bilen, helt utan extra kostnad. Om du vill att vi ska ordna bil med monterad bilbarnstol, meddela det vid bokningen – en avgift på 150 kr tillkommer. Bälteskudde för större barn finns i alla våra bilar och är alltid kostnadsfri.' },
+      { q: 'Har ni bilbarnstolar?', a: 'Vi erbjuder bakåtvänd bilbarnstol för barn från cirka 9 månaders ålder eller från 9 kg. För mindre barn erbjuder vi tyvärr inte babyskydd, men du är välkommen att ta med eget babyskydd och montera det i bilen, helt utan extra kostnad. Om du vill att vi ska ordna bil med monterad bilbarnstol, meddela det vid bokningen – en avgift på {childSeatFee} kr tillkommer. Bälteskudde för större barn finns i alla våra bilar och är alltid kostnadsfri.' },
       { q: 'Kan jag resa med husdjur?', a: 'Ja, meddela oss i förväg så vi skickar rätt bil.' },
       { q: 'Kan jag ta med hund eller katt i taxin?', a: 'Ja, det går oftast bra. Meddela alltid vid bokningen att du reser med djur, så ser vi till att skicka en bil där det är tillåtet. Katter ska sitta i transportbur och hundar får resa i bagageutrymmet.' },
       { q: 'Har ni plats för mycket bagage?', a: 'Ja, boka en storbil vid behov.' },
@@ -182,7 +183,7 @@ const categoriesEn: Category[] = [
     title: 'Service & Special Needs',
     faqs: [
       { q: 'Do you have a child seat?', a: 'Yes, specify this when booking.' },
-      { q: 'Do you have car seats for children?', a: 'We offer rear-facing car seats for children from around 9 months or 9 kg. We don\u2019t provide infant seats, but you\u2019re welcome to bring your own at no extra cost. If you want us to arrange a car with a mounted child seat, please let us know when booking – a fee of 150 SEK applies. Booster seats for older children are available in all our cars and are always free.' },
+      { q: 'Do you have car seats for children?', a: 'We offer rear-facing car seats for children from around 9 months or 9 kg. We don\u2019t provide infant seats, but you\u2019re welcome to bring your own at no extra cost. If you want us to arrange a car with a mounted child seat, please let us know when booking – a fee of {childSeatFee} SEK applies. Booster seats for older children are available in all our cars and are always free.' },
       { q: 'Can I travel with pets?', a: 'Yes, please let us know in advance so we send the right car.' },
       { q: 'Can I bring a dog or cat in the taxi?', a: 'Yes, usually no problem. Always let us know at booking that you\u2019re travelling with an animal. Cats must be in a carrier, and dogs can travel in the luggage compartment.' },
       { q: 'Do you have room for a lot of luggage?', a: 'Yes, book a larger car if needed.' },
@@ -281,6 +282,7 @@ export default function Chatbot() {
   };
 
   const [open, setOpen] = useState(false);
+  const prices = usePrices();
   const [messages, setMessages] = useState<Message[]>([{ role: 'bot', text: ui.greeting }]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -308,7 +310,7 @@ export default function Chatbot() {
     setMessages(prev => [
       ...prev,
       { role: 'user', text: faq.q },
-      { role: 'bot', text: faq.a },
+      { role: 'bot', text: faq.a.replace('{childSeatFee}', formatNumber(prices?.childSeat)) },
       { role: 'bot', text: ui.thanks },
     ]);
   };

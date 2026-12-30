@@ -5,6 +5,7 @@ import HomePage from './components/HomePage';
 import PricePage from './components/PricePage';
 import AboutPage from './components/AboutPage';
 import AdminPage from './components/AdminPage';
+import DriverPage from './components/DriverPage';
 import Chatbot from './components/Chatbot';
 
 export default function App() {
@@ -28,6 +29,7 @@ function AppContent() {
           <Route path="/" element={<HomePage />} />
           <Route path="/price" element={<PricePage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/bli-akare" element={<DriverPage />} />
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </AnimatePresence>
