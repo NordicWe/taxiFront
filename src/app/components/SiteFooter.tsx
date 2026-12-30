@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useLang } from '../../context/LanguageContext';
+import Taxi3D from './Taxi3D';
 
 const PHONE = '018 800 50 50';
 const PHONE_LINK = 'tel:0188005050';
@@ -52,6 +53,7 @@ export default function SiteFooter({ className = '' }: { className?: string }) {
         </div>
       </div>
 
+      <Taxi3D variant="road" />
       <div aria-hidden="true" className="h-5" style={CHECKERS} />
 
       {/* Main */}

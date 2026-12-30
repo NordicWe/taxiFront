@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import {
   Accessibility, Briefcase, Bus, CalendarCheck, Car, CarTaxiFront, Check, Clock, GraduationCap,
   HeartHandshake, HeartPulse, Info, Mail, MapPin, Phone, Plane, Route, User,
@@ -8,15 +7,15 @@ import { useLang } from '../../context/LanguageContext';
 import { api } from '../../utils/api';
 import heroImage from '../../assets/background.png';
 import SiteFooter from './SiteFooter';
+import Taxi3D from './Taxi3D';
+import SiteHeader from './SiteHeader';
 
 const PHONE = '018 800 50 50';
 const EMAIL = 'bokning@nordicuppsalataxi.se';
-const LOGO = '/email-logo.png'; // trimmed logo, also used in the emails
 const MAX_CV_BYTES = 3 * 1024 * 1024; // keep in sync with the backend
 
 const COPY = {
   sv: {
-    back: '← Till startsidan',
     tag: 'Åkare och förare · Uppsala med omnejd',
     title: 'Bli en del av Nordic Uppsala Taxi',
     lead: 'Anslut ditt företag och dina fordon, eller sök jobb som taxiförare hos en lokal beställningscentral som är öppen dygnet runt.',
@@ -71,7 +70,6 @@ const COPY = {
     failed: `Det gick inte att skicka. Försök igen eller mejla oss på ${EMAIL}.`,
   },
   en: {
-    back: '← Back to home',
     tag: 'Taxi owners and drivers · Uppsala and surroundings',
     title: 'Join Nordic Uppsala Taxi',
     lead: 'Connect your company and vehicles, or apply for a job as a taxi driver with a local dispatch center that is open around the clock.',
@@ -158,7 +156,7 @@ const headingClass = 'font-bold text-2xl sm:text-3xl text-gray-900 mb-3';
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
 export default function DriverPage() {
-  const { lang, toggleLang } = useLang();
+  const { lang } = useLang();
   const c = COPY[lang];
   const [role, setRole] = useState<Role | null>(null);
   const [form, setForm] = useState(EMPTY);
@@ -244,17 +242,9 @@ export default function DriverPage() {
         <img alt="" src={heroImage} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-black/60" />
 
-        <div className="relative flex items-center justify-between px-4 sm:px-8 py-4">
-          <Link to="/" className="text-sm font-bold text-white hover:text-[#efbf04]">{c.back}</Link>
-          <Link to="/">
-            <img alt="Nordic Uppsala Taxi" src={LOGO} className="w-[130px] sm:w-[230px] h-auto brightness-0 invert" />
-          </Link>
-          <button onClick={toggleLang} className="text-sm font-bold text-white border border-white/30 rounded-full px-3 py-1.5 hover:border-[#efbf04]">
-            {lang === 'sv' ? 'EN' : 'SV'}
-          </button>
-        </div>
+        <SiteHeader />
 
-        <div className="relative flex-1 flex flex-col items-center justify-center text-center px-4 pb-20">
+        <div className="relative flex-1 flex flex-col items-center justify-center text-center px-4 pt-[112px] pb-20">
           <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-white/90 mb-5">{c.tag}</p>
           <h1 className="font-bold text-4xl sm:text-5xl lg:text-6xl text-white leading-tight max-w-[760px] mb-6">{c.title}</h1>
           <p className="text-lg sm:text-xl text-white/90 leading-relaxed max-w-[640px] mb-9">{c.lead}</p>
@@ -309,6 +299,7 @@ export default function DriverPage() {
               <h2 className={headingClass}>{c.carsTitle}</h2>
               <p className="leading-relaxed">{c.carsText}</p>
             </div>
+            <Taxi3D variant="showroom" className="rounded-3xl mb-6" />
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {c.cars.map(car => (
                 <li key={car} className="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-2 sm:gap-3 bg-white border border-gray-200 rounded-2xl px-3 py-4 shadow-sm">
