@@ -45,6 +45,7 @@ const COPY = {
     send: 'Skicka ansökan',
     sending: 'Skickar...',
     sent: 'Tack! Vi har tagit emot din ansökan och hör av oss.',
+    confirmed: 'Tack! Vi har tagit emot din ansökan och skickat en bekräftelse till din e-post.',
     missing: 'Fyll i namn, en giltig e-post och telefonnummer.',
     failed: `Det gick inte att skicka. Försök igen eller mejla oss på ${EMAIL}.`,
   },
@@ -84,12 +85,13 @@ const COPY = {
     send: 'Send application',
     sending: 'Sending...',
     sent: 'Thank you! We have received your application and will be in touch.',
+    confirmed: 'Thank you! We have received your application and emailed you a confirmation.',
     missing: 'Fill in your name, a valid email and a phone number.',
     failed: `Could not send. Try again or email us at ${EMAIL}.`,
   },
 } as const;
 
-const EMPTY = { name: '', email: '', phone: '', company: '', vehicle: '', message: '' };
+const EMPTY = { name: '', email: '', phone: '', company: '', vehicle: '', message: '', faxNumber: '' };
 
 const inputClass = 'w-full border border-gray-200 bg-white rounded-xl px-3.5 py-3 text-sm outline-none focus:border-[#efbf04] focus:ring-1 focus:ring-[#efbf04]/30 transition-all';
 
@@ -99,7 +101,7 @@ export default function DriverPage() {
   const { lang, toggleLang } = useLang();
   const c = COPY[lang];
   const [form, setForm] = useState(EMPTY);
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'missing' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'confirmed' | 'missing' | 'failed'>('idle');
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -116,9 +118,9 @@ export default function DriverPage() {
     }
     setState('sending');
     try {
-      await api.sendApplication(form);
+      const { confirmationSent } = await api.sendApplication(form);
       setForm(EMPTY);
-      setState('sent');
+      setState(confirmationSent ? 'confirmed' : 'sent');
     } catch {
       setState('failed');
     }
@@ -261,8 +263,19 @@ export default function DriverPage() {
             className={inputClass}
           />
 
-          {(state === 'sent' || state === 'missing' || state === 'failed') && (
-            <p role="status" className={`rounded-xl px-4 py-3 text-sm font-medium border ${state === 'sent' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+          {/* Spam trap: off screen, so only bots fill it in */}
+          <input
+            name="faxNumber"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={form.faxNumber}
+            onChange={set('faxNumber')}
+            className="absolute -left-[9999px] h-0 w-0"
+          />
+
+          {state !== 'idle' && state !== 'sending' && (
+            <p role="status" className={`rounded-xl px-4 py-3 text-sm font-medium border ${state === 'sent' || state === 'confirmed' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
               {c[state]}
             </p>
           )}

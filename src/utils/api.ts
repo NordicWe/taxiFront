@@ -109,8 +109,10 @@ export const api = {
     company: string;
     vehicle: string;
     message: string;
-  }): Promise<void> {
-    await request('POST', '/api/applications', application);
+    faxNumber: string;
+  }): Promise<{ confirmationSent: boolean }> {
+    const data = await request<{ confirmationSent?: boolean }>('POST', '/api/applications', application);
+    return { confirmationSent: data.confirmationSent === true };
   },
 
   // ── Bookings ─────────────────────────────────────────────────────────────
