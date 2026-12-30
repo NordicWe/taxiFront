@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLang } from '../../context/LanguageContext';
 import imgBackground from "../../assets/background.png";
+import imgArlanda from "../../assets/price.png";
 import imgCar2 from "figma:asset/f8ff77d6247b49d7a0f7da10724acf94c9cebace.png";
 import imgCar5 from "figma:asset/ec3d4b031d3633d9bfc6399a2acf969b9caaae31.png";
 import imgUser12 from "figma:asset/ff85d0c52f1a84effb22fc31361c68690977a8a9.png";
@@ -10,8 +11,9 @@ import { addBooking } from '../../utils/bookings';
 import { loadPrices } from '../../utils/prices';
 import PlacesAutocomplete from '../../components/PlacesAutocomplete';
 import SiteFooter from './SiteFooter';
-import { ArrowRight, ArrowUpDown, Baby, CalendarDays, Check, Clock, Mail, PawPrint, Phone, User, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, Baby, BadgeCheck, CalendarDays, Check, Clock, Mail, PawPrint, Phone, ShieldCheck, User, Users } from 'lucide-react';
 import SiteHeader from './SiteHeader';
+import { headingClass, IconBadge, Reveal } from './PageParts';
 
 interface CarSize { passengers: number; label: string }
 
@@ -311,35 +313,45 @@ export default function HomePage() {
       </section>
 
       {/* ── Main Content ── */}
-      <div className="pt-10 pb-16 lg:pb-[100px] px-4 sm:px-8 md:px-16 lg:px-[100px] xl:px-[140px]">
-        <h1 className="font-bold text-[#efbf04] text-2xl sm:text-3xl lg:text-[40px] mb-5 leading-tight">
-          {tr.homeH1}
-        </h1>
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 py-14 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+        <Reveal>
+          <span aria-hidden="true" className="block w-14 h-1.5 rounded-full bg-[#efbf04] mb-5" />
+          <h2 className={`${headingClass} mb-6`}>{tr.homeH1}</h2>
+          <div className="space-y-4 text-gray-700 leading-relaxed">
+            <p className="text-lg text-gray-900 font-medium">{tr.homeP1}</p>
+            <p>{tr.homeP2}</p>
+            <p>{tr.homeP3}</p>
+          </div>
+        </Reveal>
+        <Reveal delay={0.1} className="relative">
+          <span aria-hidden="true" className="absolute -bottom-4 -right-2 sm:-right-4 w-2/3 h-2/3 rounded-[32px] bg-[#efbf04]" />
+          <img alt="" loading="lazy" src={imgArlanda} className="relative w-full aspect-[4/3] object-cover object-top rounded-[28px] shadow-xl" />
+        </Reveal>
+      </section>
 
-        <div className="space-y-5 max-w-[820px] text-gray-700 text-base leading-relaxed">
-          <p>{tr.homeP1}</p>
-          <p>{tr.homeP2}</p>
-          <p>{tr.homeP3}</p>
-          <p className="text-gray-600 text-sm border-l-4 border-[#efbf04] pl-4 py-2 bg-[#efbf04]/5 rounded-r-xl">
-            <strong>{tr.homeP4}</strong>
-          </p>
-        </div>
+      {/* ── Features ── */}
+      <section className="bg-[#faf7ee] py-14 lg:py-20">
+        <div className="max-w-[1100px] mx-auto px-4 sm:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              { icon: ShieldCheck, title: tr.feature1Title, desc: tr.feature1Desc },
+              { icon: BadgeCheck, title: tr.feature2Title, desc: tr.feature2Desc },
+              { icon: Clock, title: tr.feature3Title, desc: tr.feature3Desc },
+            ].map((card, i) => (
+              <Reveal key={card.title} delay={i * 0.08} className="h-full bg-white rounded-3xl p-7 shadow-sm border border-[#efbf04]/20 hover:shadow-xl hover:-translate-y-1 transition-[box-shadow,translate] duration-300">
+                <IconBadge icon={card.icon} />
+                <h3 className="font-bold text-gray-900 text-xl mt-6 mb-2">{card.title}</h3>
+                <p className="text-gray-600 leading-relaxed">{card.desc}</p>
+              </Reveal>
+            ))}
+          </div>
 
-        {/* Feature Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12 max-w-[820px]">
-          {[
-            { icon: '🛡️', title: tr.feature1Title, desc: tr.feature1Desc },
-            { icon: '💰', title: tr.feature2Title, desc: tr.feature2Desc },
-            { icon: '⏰', title: tr.feature3Title, desc: tr.feature3Desc },
-          ].map(card => (
-            <div key={card.title} className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <div className="text-3xl mb-3">{card.icon}</div>
-              <h3 className="font-bold text-gray-900 text-base mb-1.5">{card.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{card.desc}</p>
-            </div>
-          ))}
+          <Reveal className="mt-8 rounded-[28px] bg-[#111111] text-white px-6 py-10 sm:px-12 sm:py-12 text-center">
+            <p className="font-bold text-xl sm:text-2xl lg:text-3xl leading-snug max-w-[780px] mx-auto">{tr.homeP4}</p>
+            <span aria-hidden="true" className="block w-14 h-1.5 rounded-full bg-[#efbf04] mx-auto mt-6" />
+          </Reveal>
         </div>
-      </div>
+      </section>
 
       {/* ── Footer ── */}
       <SiteFooter />
