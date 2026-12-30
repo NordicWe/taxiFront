@@ -7,6 +7,7 @@ import {
 import { useLang } from '../../context/LanguageContext';
 import { api } from '../../utils/api';
 import heroImage from '../../assets/background.png';
+import SiteFooter from './SiteFooter';
 
 const PHONE = '018 800 50 50';
 const EMAIL = 'bokning@nordicuppsalataxi.se';
@@ -493,10 +494,7 @@ export default function DriverPage() {
         </form>
       </section>
 
-      <footer className="border-t-[5px] border-black bg-[#efbf04] text-black text-sm text-center py-8 px-4">
-        <p className="font-bold">Nordic Uppsala Taxi</p>
-        <p>Strandbodkilen 1, 753 24 Uppsala · {PHONE}</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
